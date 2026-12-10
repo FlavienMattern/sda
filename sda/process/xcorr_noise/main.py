@@ -19,6 +19,7 @@ def xcorr_noise(
     Components = ["Z"], # ["Z"]
     CrossComponents = ["ZZ"], # ["ZZ"]
     stations = [],
+    pairs = None,
     NumberOfProcesses = 1,
     doScan = True,
     remove_response = True,
@@ -71,7 +72,9 @@ def xcorr_noise(
         CrossComponents (list[str]): Component pairs to correlate, e.g. `["ZZ"]`
             or `["ZZ", "ZN", "NZ"]`. The first letter refers to the first station.
         stations (list[str]): Station codes to include, e.g. `["ST01", "ST02"]`.
-            An empty list uses all stations.
+            An empty list uses all stations. Ignored when `pairs` is provided.
+        pairs (list[tuple[str, str]] | None): Defines manually station pairs, e.g. [("ST01", "ST02"), ("ST02", "ST03")].
+            Only these pairs are computed. `None` ignores this parameter and considers `stations`; `[]` does nothing.
         NumberOfProcesses (int): Number of worker processes, distributed across `LenTrace`
             intervals.
         doScan (bool): Rebuild daily trace dictionaries from the existing SQLite index.
@@ -178,6 +181,12 @@ def xcorr_noise(
         ```
     """
     
+    if pairs is not None:
+        if len(pairs) == 0:
+            add_log(f"No pairs to process! Define explicit pairs with `pairs=[('ST01', 'ST02') , ...]` or set it to `pairs=None`.", level="ERROR")
+            return
+        stations = sorted({station for pair in pairs for station in pair})
+
     add_log("#"*50, level="info")
     add_log("Start process: xcorr_noise", level="info")
     
@@ -210,6 +219,7 @@ def xcorr_noise(
         "starttime" : starttime,
         "endtime" : endtime,
         "stations" : stations,
+        "pairs" : pairs,
         "NumberOfProcesses": NumberOfProcesses,
         "doScan" : doScan,
         "remove_response" : remove_response,

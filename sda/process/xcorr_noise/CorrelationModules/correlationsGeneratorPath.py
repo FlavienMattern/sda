@@ -84,6 +84,7 @@ class GeneratorDateCoupleNotSaveOneListStation(InitGeneratorCoupleTraces):
         InitGeneratorCoupleTraces.__init__(self, **kwargs)
         try:
             self.ListOfStations = kwargs['param'].ListOfStations
+            self.ListOfPairs = kwargs['param'].ListOfPairs
             self.LenListOfStations = len(self.ListOfStations)
         except AttributeError:
             raise correlationsExceptions.ErrorParamAttribute(classBadAttribute='GeneratorDateCoupleNotSaveOneListStation', ListMissingAttribute=['ListOfStations'])
@@ -95,6 +96,12 @@ class GeneratorDateCoupleNotSaveOneListStation(InitGeneratorCoupleTraces):
     def __iter__(self):
         noPathFirstStation = None
         for date in self.ListOfDates:
+            if self.ListOfPairs is not None:
+                for FirstStation, SecondStation in self.ListOfPairs:
+                    DirSave, FileSave = self.getDirAndFileSaveCorrelation(date, FirstStation, SecondStation)
+                    if not os.path.isfile(DirSave + FileSave):
+                        yield DirSave, FileSave, date, FirstStation, SecondStation
+                continue
             for indexFisrtStation, FirstStation in enumerate(self.ListOfStations):
                 indexSecondStation = indexFisrtStation
                 while indexSecondStation < self.LenListOfStations:

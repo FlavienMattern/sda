@@ -124,6 +124,7 @@ class Param(object):
         ListOfDates = self.getListOfDates(config)
         self.LenListOfDates = len(ListOfDates)
         ListOfStations = sorted(config["stations"])
+        self.ListOfPairs = config["pairs"]
         self.LenListOfStations = len(ListOfStations)
         self.__DictNumberInlineArgs = {
                                      'TypeListStations':'onelist',
