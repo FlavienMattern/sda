@@ -26,7 +26,7 @@ def PostProcessingPair(pairs, config):
     end_ns = end.ns if isinstance(end, UTCDateTime) else pd.Timestamp(end).value
     if isinstance(end, str) and len(end) == 10:
         end_ns += 86400 * 1_000_000_000
-    for comp in ["ZZ", "ZN", "ZE", "NZ", "NN", "NE", "EZ", "EN", "EE"]:
+    for comp in config["CrossComponents"]:
 
         file = os.path.join(config["SaveDirectory"], comp, f"{sta1}-{sta2}.h5")
         if not os.path.isfile(file): continue
@@ -62,6 +62,7 @@ def xcorr_noise_postprocessing(
     WienerFiltLagTime = 5,
     StackCount = 10,
     StackOverlap = 0,
+    CrossComponents = ["ZZ", "ZN", "ZE", "NZ", "NN", "NE", "EZ", "EN", "EE"],
 ):
 
     """Denoise correlation functions using an SVD-Wiener filter and/or stack correlation functions.
@@ -87,6 +88,8 @@ def xcorr_noise_postprocessing(
             `1` does not apply stacking.
         StackOverlap (float): Overlap fraction between successive groups, between `0` and `1`.
             `0` gives disjoint groups; `0.5` gives half overlap.
+        CrossComponents (list[str]): Component pairs to process, e.g. `["ZZ"]`
+            or `["FF"]` for HSF channels. Defaults to all nine Z/N/E combinations.
 
     Example:
         Stack correlation functions over ten time steps, with no overlap between groups:
@@ -139,6 +142,7 @@ def xcorr_noise_postprocessing(
         "WienerFiltLagTime" : WienerFiltLagTime,
         "StackCount" : StackCount,
         "StackOverlap" : StackOverlap,
+        "CrossComponents" : CrossComponents,
     }
     add_log("Configuration parameters:", level="info")
     for key in config:

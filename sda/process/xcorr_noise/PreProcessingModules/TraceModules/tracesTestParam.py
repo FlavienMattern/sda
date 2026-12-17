@@ -35,10 +35,11 @@ class TestValueParam(object):
         else:
             return False
     def isGoodComponent(self, **kwargs):
-        if kwargs['ComponentStation'] in ['E','N','Z','BHE','BHN','BHZ']: ######## modif perso !!
-            return True
-        else:
-            return False
+        component = kwargs['ComponentStation']
+        return isinstance(component, str) and (
+            (len(component) == 1 and component.isalpha())
+            or component in ('BHE', 'BHN', 'BHZ')
+        )
     def isGoodJulianDayOfYear(self, day, year):
         if tracesUtil.isLeapYear(year):
             LastDayYear = 366

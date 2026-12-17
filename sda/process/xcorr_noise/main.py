@@ -67,10 +67,11 @@ def xcorr_noise(
             `None` uses `<outputPath>/database.db` (default location).
         DataPath (str | None): Waveform directory supplied to preprocessing;
             `None` uses `<outputPath>/data/waveforms`.
-        Components (list[str]): Waveform components to preprocess, e.g. `["Z"]`
-            or `["Z", "N", "E"]`.
-        CrossComponents (list[str]): Component pairs to correlate, e.g. `["ZZ"]`
-            or `["ZZ", "ZN", "NZ"]`. The first letter refers to the first station.
+        Components (list[str]): Waveform components to preprocess,
+            taken from the last character of the channel code, e.g. `["Z"]`,
+            `["Z", "N", "E"]` or `["F"]` for DAS channels.
+        CrossComponents (list[str]): Component pairs to correlate, e.g. `["ZZ"]`,
+             `["ZZ", "ZN", "NZ"]` or `["FF"]`. The first letter refers to the first station.
         stations (list[str]): Station codes to include, e.g. `["ST01", "ST02"]`.
             An empty list uses all stations. Ignored when `pairs` is provided.
         pairs (list[tuple[str, str]] | None): Defines manually station pairs, e.g. [("ST01", "ST02"), ("ST02", "ST03")].

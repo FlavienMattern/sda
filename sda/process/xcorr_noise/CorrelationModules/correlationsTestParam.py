@@ -42,10 +42,11 @@ class TestValueParam(object):
         else:
             return False
     def isGoodComponent(self, **kwargs):
-        if kwargs['ComponentStation'] in ['E','N','Z','BHZ','BHE','BHN']:
-            return True
-        else:
-            return False
+        component = kwargs['ComponentStation']
+        return isinstance(component, str) and (
+            (len(component) == 1 and component.isalpha())
+            or component in ('BHE', 'BHN', 'BHZ')
+        )
     def isGoodNumberSublist(self, **kwargs):
         if kwargs['NumberSubList']>0 and kwargs['NumberSubList']<=kwargs['LenList']:
             return True
